@@ -127,6 +127,53 @@
 
           <div class="habits-container"></div>
         </section>
+
+        <!-- STATISTICS -->
+        <section class="statistics-sction">
+          <div class="statistics-header">
+            <h2>Statistics</h2>
+          </div>
+
+          <div class="statistics-content">
+            <div class="statistics-left">
+              <div class="activity-chart">
+                <h3>Activity Overview</h3>
+
+                <div class="chart-container">
+                  <canvas id="activityChart"></canvas>
+                  <div class="chart-tooltip" id="chartTooltip"></div>
+                </div>
+
+                <div class="total-completions">
+                  <h3>Total Completions</h3>
+                  <p class="total-completions-number" id="totalCompletions">
+                    0
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="statistics-right">
+              <div class="habits-progress">
+                <h3>Habit Progress</h3>
+
+                <div class="habit-progress-list">
+                  <div class="habit-progress-item">
+                    <div
+                      class="habit-progress-circle"
+                      style="--habit-color: #7952d6; --progress: 75%"
+                    ></div>
+
+                    <div class="habit-progress-info">
+                      <h4>Coding</h4>
+                      <p>75%</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -135,6 +182,7 @@
       <span class="toast-text"></span>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="data.js"></script>
     <script src="profile-image.js"></script>
     <script src="habits-tracker"></script>

@@ -195,6 +195,8 @@ function renderHabits() {
         }
 
         localStorage.setItem(habit.name, JSON.stringify(completedDays));
+        updateActivityChart();
+        updateTotalCompletions();
       });
     }
   });
@@ -209,3 +211,343 @@ if (habits.length === 0) {
 } else {
   emptyState.style.display = "none";
 }
+
+// STATISTICS
+const chartCanvas = document.querySelector("#activityChart");
+
+const chartLabels = [];
+const chartData = [];
+
+const totalHabits = habits.length;
+
+const completedDaysByHabit = habits.map(function (habit) {
+  return JSON.parse(localStorage.getItem(habit.name)) || [];
+});
+
+for (let day = 0; day < 30; day++) {
+  let completedCount = 0;
+
+  completedDaysByHabit.forEach(function (days) {
+    if (days.includes(String(day))) {
+      completedCount++;
+    }
+  });
+
+  const percent = totalHabits === 0 ? 0 : (completedCount / totalHabits) * 100;
+
+  chartData.push(percent);
+}
+
+for (let day = 1; day <= 30; day++) {
+  chartLabels.push(day);
+}
+
+const chartGradient = function (context) {
+  const chart = context.chart;
+  const { ctx, chartArea } = chart;
+
+  if (!chartArea) {
+    return "rgba(67, 139, 181, 0.1)";
+  }
+
+  const gradient = ctx.createLinearGradient(
+    0,
+    chartArea.top,
+    0,
+    chartArea.bottom,
+  );
+
+  gradient.addColorStop(0, "rgba(67, 139, 181, 0.25)");
+  gradient.addColorStop(1, "rgba(67, 139, 181, 0)");
+
+  return gradient;
+};
+
+const glowPlugin = {
+  id: "glow",
+
+  beforeDatasetDraw(chart) {
+    const ctx = chart.ctx;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(67, 139, 181, 0.35)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+  },
+
+  afterDatasetDraw(chart) {
+    chart.ctx.restore();
+  },
+};
+
+let activePointIndex = 29;
+let targetPointIndex = 29;
+
+const activePointPlugin = {
+  id: "activePoint",
+
+  afterDatasetsDraw(chart) {
+    const ctx = chart.ctx;
+    const meta = chart.getDatasetMeta(0);
+
+    const previousIndex = Math.floor(activePointIndex);
+    const nextIndex = Math.min(previousIndex + 1, 29);
+
+    const progress = activePointIndex - previousIndex;
+
+    const previousPoint = meta.data[previousIndex];
+    const nextPoint = meta.data[nextIndex];
+
+    if (!previousPoint || !nextPoint) return;
+
+    const previousPosition = previousPoint.getProps(["x", "y"], true);
+    const nextPosition = nextPoint.getProps(["x", "y"], true);
+
+    const x =
+      previousPosition.x + (nextPosition.x - previousPosition.x) * progress;
+
+    const y =
+      previousPosition.y + (nextPosition.y - previousPosition.y) * progress;
+
+    const percent = chart.data.datasets[0].data[Math.round(activePointIndex)];
+
+    ctx.save();
+
+    ctx.shadowColor = "rgba(67, 139, 181, 0.5)";
+    ctx.shadowBlur = 15;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#438bb5";
+    ctx.stroke();
+
+    const label = `${Math.round(percent)}%`;
+
+    ctx.font = "600 12px Arial";
+
+    const textWidth = ctx.measureText(label).width;
+    const pillWidth = textWidth + 16;
+    const pillHeight = 24;
+
+    const pillX = x - pillWidth / 2;
+    const pillY = y - 38;
+
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillWidth, pillHeight, 8);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#dbe5eb";
+    ctx.stroke();
+
+    ctx.fillStyle = "#438bb5";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(label, x, pillY + pillHeight / 2);
+
+    ctx.restore();
+  },
+};
+
+chartCanvas.addEventListener("mousemove", function (event) {
+  const chart = Chart.getChart(chartCanvas);
+
+  const points = chart.getElementsAtEventForMode(
+    event,
+    "index",
+    { intersect: false },
+    true,
+  );
+
+  if (points.length === 0) return;
+
+  targetPointIndex = points[0].index;
+
+  if (animationFrame === null) {
+    animateActivePoint();
+  }
+});
+
+chartCanvas.addEventListener("mouseleave", function () {
+  targetPointIndex = 29;
+
+  if (animationFrame === null) {
+    animateActivePoint();
+  }
+});
+
+let animationFrame = null;
+
+function animateActivePoint() {
+  const difference = targetPointIndex - activePointIndex;
+
+  if (Math.abs(difference) < 0.01) {
+    activePointIndex = targetPointIndex;
+    animationFrame = null;
+
+    Chart.getChart(chartCanvas).draw();
+    return;
+  }
+
+  activePointIndex += difference * 0.15;
+
+  Chart.getChart(chartCanvas).draw();
+
+  animationFrame = requestAnimationFrame(animateActivePoint);
+}
+
+chartCanvas.addEventListener("click", function (event) {
+  const chart = Chart.getChart(chartCanvas);
+
+  const points = chart.getElementsAtEventForMode(
+    event,
+    "index",
+    { intersect: false },
+    true,
+  );
+
+  if (points.length === 0) return;
+
+  const dayIndex = points[0].index;
+  const percent = chart.data.datasets[0].data[dayIndex];
+
+  const completedCount = habits.filter(function (habit) {
+    const days = JSON.parse(localStorage.getItem(habit.name)) || [];
+    return days.includes(String(dayIndex));
+  }).length;
+
+  const tooltip = document.querySelector("#chartTooltip");
+
+  tooltip.innerHTML = `
+  <div class="tooltip-day">Day ${dayIndex + 1}</div>
+
+  <div class="tooltip-percent">${Math.round(percent)}%</div>
+
+  <div class="tooltip-details">
+    ${completedCount} of ${habits.length} habits completed
+  </div>
+`;
+
+  tooltip.style.left = event.offsetX + 12 + "px";
+  tooltip.style.top = event.offsetY - 12 + "px";
+
+  tooltip.classList.add("show");
+});
+
+document.addEventListener("click", function (event) {
+  if (
+    !chartCanvas.contains(event.target) &&
+    !document.querySelector("#chartTooltip").contains(event.target)
+  ) {
+    document.querySelector("#chartTooltip").classList.remove("show");
+  }
+});
+
+new Chart(chartCanvas, {
+  type: "line",
+
+  data: {
+    labels: chartLabels,
+    datasets: [
+      {
+        data: chartData,
+        borderColor: "#438bb5",
+        borderCapStyle: "round",
+        borderJoinStyle: "round",
+
+        fill: true,
+        backgroundColor: chartGradient,
+        borderWidth: 3,
+        cubicInterpolationMode: "monotone",
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        pointHitRadius: 0,
+
+        shadowBlur: 12,
+        shadowColor: "rgba(67, 139, 181, 0.35)",
+      },
+    ],
+  },
+
+  plugins: [glowPlugin, activePointPlugin],
+
+  options: {
+    maintainAspectRatio: false,
+
+    layout: {
+      padding: {
+        top: 38,
+        bottom: 38,
+        left: 34,
+        right: 30,
+      },
+    },
+
+    plugins: {
+      legend: {
+        display: false,
+      },
+      tooltip: {
+        enabled: false,
+      },
+    },
+
+    scales: {
+      x: {
+        display: false,
+      },
+
+      y: {
+        display: false,
+      },
+    },
+  },
+});
+
+function updateActivityChart() {
+  const updatedData = [];
+
+  for (let day = 0; day < 30; day++) {
+    let completedCount = 0;
+
+    habits.forEach(function (habit) {
+      const days = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+      if (days.includes(String(day))) {
+        completedCount++;
+      }
+    });
+
+    const percent =
+      habits.length === 0 ? 0 : (completedCount / habits.length) * 100;
+
+    updatedData.push(percent);
+  }
+
+  const chart = Chart.getChart(chartCanvas);
+
+  chart.data.datasets[0].data = updatedData;
+  chart.update();
+}
+
+function updateTotalCompletions() {
+  let total = 0;
+
+  habits.forEach(function (habit) {
+    const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+    total += completedDays.length;
+  });
+
+  document.querySelector("#totalCompletions").textContent = total;
+}
+
+updateTotalCompletions();
