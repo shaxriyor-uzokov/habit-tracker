@@ -1,0 +1,211 @@
+const addHabitBtn = document.querySelector(".add-habit-btn");
+const emptyState = document.querySelector(".empty-state");
+const habitForm = document.querySelector(".habit-form");
+const iconOptionBtns = document.querySelectorAll(".icon-option");
+const habitColorInput = document.querySelector(".habit-color-input");
+const saveHabitBtn = document.querySelector(".save-habit-btn");
+const habitNameInput = document.querySelector(".habit-name-input");
+const habitsContainer = document.querySelector(".habits-container");
+const toastMessage = document.querySelector(".toast-message");
+const toastText = document.querySelector(".toast-text");
+
+let toastTimer;
+
+addHabitBtn.addEventListener("click", function () {
+  emptyState.style.display = "none";
+
+  habitForm.style.display = "flex";
+});
+
+let selectedIcon = "";
+let habits = JSON.parse(localStorage.getItem("habits")) || [];
+
+iconOptionBtns.forEach(function (iconBtn) {
+  iconBtn.addEventListener("click", function () {
+    iconOptionBtns.forEach(function (option) {
+      option.classList.remove("selected");
+    });
+
+    iconBtn.classList.add("selected");
+    selectedIcon = iconBtn.dataset.icon;
+    console.log(selectedIcon);
+  });
+});
+
+habitColorInput.addEventListener("input", function () {
+  console.log(habitColorInput.value);
+});
+
+saveHabitBtn.addEventListener("click", function () {
+  const habitName = habitNameInput.value.trim();
+
+  if (habitName === "") {
+    toastText.textContent = "Please enter a habit name!";
+    toastMessage.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(function () {
+      toastMessage.classList.remove("show");
+    }, 3000);
+
+    return;
+  }
+
+  const exists = habits.some(function (habit) {
+    return habit.name.toLowerCase() === habitName.toLowerCase();
+  });
+
+  if (exists) {
+    console.log("EXISTS IS WORKING");
+    toastText.textContent = "This habit already exists!";
+    toastMessage.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(function () {
+      toastMessage.classList.remove("show");
+    }, 3000);
+
+    return;
+  }
+
+  const habitIcon = selectedIcon || "default";
+
+  const habitColor = habitColorInput.value;
+
+  const habit = {
+    name: habitName,
+    icon: habitIcon,
+    color: habitColor,
+  };
+
+  habits.push(habit);
+  localStorage.setItem("habits", JSON.stringify(habits));
+
+  renderHabits();
+
+  habitForm.style.display = "none";
+  emptyState.style.display = "none";
+
+  habitNameInput.value = "";
+  habitColorInput.value = "#438bb5";
+  selectedIcon = "";
+
+  iconOptionBtns.forEach(function (option) {
+    option.classList.remove("selected");
+  });
+});
+
+habitForm.addEventListener("click", function (event) {
+  if (event.target === habitForm) {
+    habitForm.style.display = "none";
+
+    if (habits.length === 0) {
+      emptyState.style.display = "flex";
+    }
+  }
+});
+
+const iconClassNames = {
+  moon: "ri-moon-line",
+  "book-open": "ri-book-open-line",
+  code: "ri-code-line",
+  languages: "ri-translate-2",
+  coffee: "ri-cup-line",
+  dumbbell: "ri-heart-pulse-line",
+
+  default: "ri-checkbox-circle-line",
+};
+
+function renderHabits() {
+  habitsContainer.innerHTML = "";
+
+  habits.forEach(function (habit) {
+    const habitCard = document.createElement("div");
+    habitCard.classList.add("habit-card");
+    habitCard.style.setProperty("--habit-color", habit.color);
+
+    habitsContainer.appendChild(habitCard);
+
+    const habitInfo = document.createElement("div");
+    habitInfo.classList.add("habit-info");
+
+    habitCard.appendChild(habitInfo);
+
+    const habitIcon = document.createElement("i");
+    habitIcon.classList.add("habit-icon", iconClassNames[habit.icon]);
+
+    habitInfo.appendChild(habitIcon);
+
+    const habitNameText = document.createElement("span");
+    habitNameText.classList.add("habit-name");
+    habitNameText.textContent = habit.name;
+
+    habitInfo.appendChild(habitNameText);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.classList.add("habit-delete-btn");
+    deleteBtn.innerHTML = '<i class="ri-delete-bin-line"></i>';
+
+    habitInfo.appendChild(deleteBtn);
+
+    deleteBtn.addEventListener("click", function () {
+      const habitIndex = habits.indexOf(habit);
+      habits.splice(habitIndex, 1);
+
+      localStorage.removeItem(habit.name);
+
+      localStorage.setItem("habits", JSON.stringify(habits));
+      renderHabits();
+
+      if (habits.length === 0) {
+        emptyState.style.display = "flex";
+      }
+    });
+
+    const habitDays = document.createElement("div");
+    habitDays.classList.add("habit-days");
+
+    habitCard.appendChild(habitDays);
+
+    const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+    for (let i = 0; i < 30; i++) {
+      const day = document.createElement("div");
+
+      day.classList.add("habit-day");
+      day.dataset.index = i;
+
+      if (completedDays.includes(String(i))) {
+        day.classList.add("active");
+      }
+
+      habitDays.appendChild(day);
+
+      day.addEventListener("click", function () {
+        day.classList.toggle("active");
+        const dayIndex = day.dataset.index;
+
+        if (day.classList.contains("active")) {
+          completedDays.push(dayIndex);
+        } else {
+          const index = completedDays.indexOf(dayIndex);
+          completedDays.splice(index, 1);
+        }
+
+        localStorage.setItem(habit.name, JSON.stringify(completedDays));
+      });
+    }
+  });
+}
+
+renderHabits();
+
+habitForm.style.display = "none";
+
+if (habits.length === 0) {
+  emptyState.style.display = "flex";
+} else {
+  emptyState.style.display = "none";
+}

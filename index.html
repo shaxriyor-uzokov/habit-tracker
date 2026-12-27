@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <div class="app-name-box">
+          <img
+            class="app-logo"
+            src="./imgs/SH-logo-black.svg"
+            alt="Habit Logo"
+          />
+        </div>
+
+        <div class="navbar-box">
+          <nav class="navbar">
+            <a href="#" class="nav-link">
+              <i class="ri-dashboard-fill"></i>
+            </a>
+
+            <a href="#" class="nav-link">
+              <i class="ri-seedling-fill"></i>
+            </a>
+
+            <a href="#" class="nav-link">
+              <i class="ri-donut-chart-fill"></i>
+            </a>
+
+            <a href="#" class="nav-link">
+              <i class="ri-settings-3-fill"></i>
+            </a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="main-header">
+          <div class="header-left">
+            <h3 class="greeting">Hi, Shaxriyor</h3>
+            <p id="data" class="data"></p>
+          </div>
+
+          <div class="header-right">
+            <button class="notification-button">
+              <i class="ri-notification-2-fill notification"></i>
+            </button>
+            <img
+              class="profile-image"
+              src="./imgs/profile.png"
+              alt="Profile Image"
+            />
+            <input type="file" id="profile-input" accept="image/*" hidden />
+          </div>
+        </header>
+
+        <section class="habits-section">
+          <div class="habits-header">
+            <h2 class="section-name">My Habits</h2>
+            <button class="add-habit-btn">+ Add Habit</button>
+          </div>
+
+          <div class="empty-state">
+            <img src="./imgs/empty-habits.png" alt="Empty habits" />
+            <p class="empty-state-text">No habits yet</p>
+          </div>
+
+          <div class="habit-form">
+            <div class="habit-modal">
+              <input
+                type="text"
+                class="habit-name-input"
+                placeholder="Enter habit name"
+              />
+
+              <div class="icon-picker">
+                <div class="color-picker">
+                  <p class="icon-picker-label">Choose your icon</p>
+                  <input class="habit-color-input" type="color" />
+                </div>
+
+                <div class="icon-options">
+                  <button class="icon-option" data-icon="moon">
+                    <i class="ri-moon-line habit-icon"></i>
+                    <span>Sleep</span>
+                  </button>
+
+                  <button class="icon-option" data-icon="book-open">
+                    <i class="ri-book-open-line habit-icon"></i>
+                    <span>Reading</span>
+                  </button>
+
+                  <button class="icon-option" data-icon="code">
+                    <i class="ri-code-line habit-icon"></i>
+                    <span>Coding</span>
+                  </button>
+
+                  <button class="icon-option" data-icon="languages">
+                    <i class="ri-translate-2 habit-icon"></i>
+                    <span>English</span>
+                  </button>
+
+                  <button class="icon-option" data-icon="coffee">
+                    <i class="ri-cup-line habit-icon"></i>
+                    <span>Rest</span>
+                  </button>
+
+                  <button class="icon-option" data-icon="dumbbell">
+                    <i class="ri-heart-pulse-line habit-icon"></i>
+                    <span>Exercise</span>
+                  </button>
+                </div>
+              </div>
+
+              <button class="save-habit-btn">Add Habit</button>
+            </div>
+          </div>
+
+          <div class="habits-container"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast-message">
+      <i class="ri-error-warning-line"></i>
+      <span class="toast-text"></span>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="profile-image.js"></script>
+    <script src="habits-tracker"></script>
+  </body>
+</html>
