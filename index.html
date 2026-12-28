@@ -139,16 +139,31 @@
               <div class="activity-chart">
                 <h3>Activity Overview</h3>
 
-                <div class="chart-container">
-                  <canvas id="activityChart"></canvas>
-                  <div class="chart-tooltip" id="chartTooltip"></div>
+                <div class="chart-toolbar">
+                  <div class="chart-range-controls">
+                    <button class="chart-range-btn" data-range="7">
+                      7 Days
+                    </button>
+                    <button class="chart-range-btn active" data-range="10">
+                      10 Days
+                    </button>
+                    <button class="chart-range-btn" data-range="30">
+                      30 Days
+                    </button>
+                  </div>
+
+                  <div class="total-completions">
+                    <h3>Total Completions</h3>
+                    <p class="total-completions-number" id="totalCompletions">
+                      0
+                    </p>
+                  </div>
                 </div>
 
-                <div class="total-completions">
-                  <h3>Total Completions</h3>
-                  <p class="total-completions-number" id="totalCompletions">
-                    0
-                  </p>
+                <div class="activity-chart-wrapper">
+                  <div class="activity-bars" id="activityBars"></div>
+
+                  <div class="chart-tooltip" id="chartTooltip"></div>
                 </div>
               </div>
             </div>
@@ -157,19 +172,7 @@
               <div class="habits-progress">
                 <h3>Habit Progress</h3>
 
-                <div class="habit-progress-list">
-                  <div class="habit-progress-item">
-                    <div
-                      class="habit-progress-circle"
-                      style="--habit-color: #7952d6; --progress: 75%"
-                    ></div>
-
-                    <div class="habit-progress-info">
-                      <h4>Coding</h4>
-                      <p>75%</p>
-                    </div>
-                  </div>
-                </div>
+                <div class="habit-progress-list" id="habitProgressList"></div>
               </div>
             </div>
           </div>
@@ -182,7 +185,6 @@
       <span class="toast-text"></span>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="data.js"></script>
     <script src="profile-image.js"></script>
     <script src="habits-tracker"></script>
