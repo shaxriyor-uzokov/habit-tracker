@@ -6,6 +6,8 @@ const habitColorInput = document.querySelector(".habit-color-input");
 const saveHabitBtn = document.querySelector(".save-habit-btn");
 const habitNameInput = document.querySelector(".habit-name-input");
 const habitsContainer = document.querySelector(".habits-container");
+const dashboardHabitsList = document.querySelector(".dashboard-habits-list");
+const todayCircle = document.querySelector(".today-circle");
 const toastMessage = document.querySelector(".toast-message");
 const toastText = document.querySelector(".toast-text");
 
@@ -84,6 +86,7 @@ saveHabitBtn.addEventListener("click", function () {
   localStorage.setItem("habits", JSON.stringify(habits));
 
   renderHabits();
+  renderDashboardHabits();
   renderActivityBars();
   updateTotalCompletions();
   renderHabitProgress();
@@ -161,6 +164,8 @@ function renderHabits() {
 
       localStorage.setItem("habits", JSON.stringify(habits));
       renderHabits();
+      renderDashboardHabits();
+      updateTodayProgress();
 
       renderActivityBars();
       updateTotalCompletions();
@@ -202,6 +207,8 @@ function renderHabits() {
         }
 
         localStorage.setItem(habit.name, JSON.stringify(completedDays));
+        renderDashboardHabits();
+        updateTodayProgress();
         renderActivityBars();
         updateTotalCompletions();
         updateHabitProgress(habit);
@@ -210,7 +217,79 @@ function renderHabits() {
   });
 }
 
+function renderDashboardHabits() {
+  dashboardHabitsList.innerHTML = "";
+
+  habits.forEach(function (habit) {
+    const item = document.createElement("div");
+    item.classList.add("dashboard-habit-item");
+
+    item.style.setProperty("--habit-color", habit.color);
+
+    const icon = document.createElement("i");
+    icon.classList.add(iconClassNames[habit.icon]);
+
+    const name = document.createElement("span");
+    name.textContent = habit.name;
+
+    const status = document.createElement("i");
+    status.classList.add("dashboard-habit-status");
+
+    const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+    if (completedDays.includes("0")) {
+      status.classList.add("ri-checkbox-circle-fill", "completed");
+    } else {
+      status.classList.add("ri-checkbox-blank-circle-line");
+    }
+
+    item.appendChild(icon);
+    item.appendChild(name);
+    item.appendChild(status);
+
+    dashboardHabitsList.appendChild(item);
+  });
+}
+
+function updateTodayProgress() {
+  let completedCount = 0;
+
+  habits.forEach(function (habit) {
+    const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+    if (completedDays.includes("0")) {
+      completedCount++;
+    }
+  });
+
+  const percent =
+    habits.length === 0
+      ? 0
+      : Math.round((completedCount / habits.length) * 100);
+
+  const todayMessage = document.querySelector(".today-info p");
+
+  if (habits.length === 0) {
+    todayMessage.textContent = "Add your first habit to start tracking.";
+  } else if (percent === 100) {
+    todayMessage.textContent =
+      "Amazing! You've completed all your habits today.";
+  } else {
+    todayMessage.textContent = `${completedCount} of ${habits.length} habits completed today. Keep going!`;
+  }
+
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      todayCircle.style.setProperty("--today-progress", `${percent}%`);
+    });
+  });
+
+  todayCircle.querySelector("span").textContent = `${percent}%`;
+}
+
 renderHabits();
+renderDashboardHabits();
+updateTodayProgress();
 
 habitForm.style.display = "none";
 
@@ -496,3 +575,211 @@ if (savedSection) {
     section.classList.add("active");
   }
 }
+
+// HABIT GROWTH ANIMATION
+(() => {
+  const canvas = document.querySelector(".habit-tree");
+  if (!canvas) return;
+
+  const LABELS = ["Starting habit", "Forming habit", "Stable habit"];
+  const GREENS = ["#2f6b2c", "#3f8535", "#549c3f", "#6fb34c", "#8cc65c"];
+  const SIZE = 64;
+  const GROW = 13,
+    CYCLE = 17;
+
+  function make(stage) {
+    let s = 7 + stage * 13;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 9; i++) r();
+    const B = [],
+      L = [];
+    const leaf = (x, y, a, z, t) =>
+      L.push({ x, y, a, z, t, c: GREENS[(r() * 5) | 0] });
+
+    function branch(x, y, a, len, w, d, t) {
+      const x2 = x + Math.cos(a) * len,
+        y2 = y + Math.sin(a) * len;
+      const bend = (r() - 0.5) * len * 0.22;
+      B.push({ x, y, cx: (x + x2) / 2 + bend, cy: (y + y2) / 2, x2, y2, w, t });
+      if (d <= (stage === 2 ? 2 : 1)) {
+        for (let i = 0; i < (stage === 2 ? 5 : 3); i++) {
+          leaf(
+            x2 + (r() - 0.5) * 14,
+            y2 + (r() - 0.5) * 14,
+            r() * 6.3,
+            (stage === 2 ? 8 : 12) + r() * 5,
+            t + 0.8 + r() * 1.6,
+          );
+        }
+      }
+      if (d > 0) {
+        const n = stage === 2 && d > 3 ? 3 : 2;
+        for (let i = 0; i < n; i++) {
+          branch(
+            x2,
+            y2,
+            a +
+              (i - (n - 1) / 2) * (n === 3 ? 0.65 : 0.95) +
+              (r() - 0.5) * 0.35,
+            len * (0.72 + r() * 0.12),
+            w * 0.66,
+            d - 1,
+            t + 0.85,
+          );
+        }
+      }
+    }
+
+    if (stage === 0) {
+      B.push({
+        x: 110,
+        y: 200,
+        cx: 100,
+        cy: 170,
+        x2: 112,
+        y2: 138,
+        w: 6,
+        t: 0,
+      });
+      leaf(112, 139, -2.7, 38, 2.4);
+      leaf(112, 139, -0.45, 42, 2.9);
+      leaf(112, 139, -1.7, 18, 4);
+    } else {
+      branch(
+        110,
+        201,
+        -Math.PI / 2,
+        stage === 1 ? 38 : 44,
+        stage === 1 ? 8 : 17,
+        stage === 1 ? 3 : 6,
+        0,
+      );
+    }
+
+    // Ikonka kadrga to'liq sig'ishi uchun o'lchamni hisoblaymiz
+    const xs = [
+      ...B.map((b) => b.x2),
+      ...L.map((l) => l.x + Math.cos(l.a) * l.z),
+      ...L.map((l) => l.x),
+    ];
+    const ys = [
+      ...B.map((b) => b.y2),
+      ...L.map((l) => l.y + Math.sin(l.a) * l.z),
+      ...L.map((l) => l.y),
+    ];
+    const half = Math.max(110 - Math.min(...xs), Math.max(...xs) - 110) + 6;
+    const height = 202 - Math.min(...ys) + 6;
+    const scale = Math.min(SIZE / (half * 2), (SIZE - 6) / height);
+    const end = Math.max(...L.map((l) => l.t + 1.5), ...B.map((b) => b.t + 1));
+    return { B, L, end, scale, stage };
+  }
+
+  const trees = [0, 1, 2].map(make);
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.height = SIZE * dpr;
+
+  const ease = (v) => {
+    v = Math.max(0, Math.min(1, v));
+    return v * v * (3 - 2 * v);
+  };
+
+  function draw(tree, p, time, fade) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.globalAlpha = fade;
+
+    // Soya
+    for (const [rx, alpha] of [
+      [20, 0.05],
+      [15, 0.07],
+      [9, 0.09],
+    ]) {
+      ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        SIZE / 2,
+        SIZE - 4,
+        rx * (0.4 + 0.6 * ease(p * 3)),
+        rx * 0.14,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+
+    ctx.translate(SIZE / 2, SIZE - 4);
+    ctx.rotate(Math.sin(time / 1400) * 0.015);
+    ctx.scale(tree.scale, tree.scale);
+    ctx.translate(-110, -202);
+    ctx.lineCap = "round";
+
+    const t = p * tree.end;
+    for (const b of tree.B) {
+      const k = ease(t - b.t);
+      if (!k) continue;
+      const q = 1 - k;
+      ctx.strokeStyle = tree.stage === 0 ? "#6a9e45" : "#6b4a30";
+      ctx.lineWidth = Math.max(1.6, b.w * (0.35 + 0.65 * ease(p)));
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.quadraticCurveTo(
+        b.x + (b.cx - b.x) * k,
+        b.y + (b.cy - b.y) * k,
+        q * q * b.x + 2 * q * k * b.cx + k * k * b.x2,
+        q * q * b.y + 2 * q * k * b.cy + k * k * b.y2,
+      );
+      ctx.stroke();
+    }
+
+    for (const l of tree.L) {
+      const z = l.z * ease((t - l.t) / 1.5);
+      if (!z) continue;
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.rotate(l.a + Math.sin(time / 700 + l.x) * 0.06);
+      ctx.fillStyle = l.c;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(z * 0.5, -z * 0.45, z, 0);
+      ctx.quadraticCurveTo(z * 0.5, z * 0.45, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let stage = 0,
+    start = null;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Foiz o'zgarganda shu funksiyani chaqiring: setHabitProgress(80)
+  window.setHabitProgress = (percent) => {
+    const value = Math.max(0, Math.min(100, percent));
+    const next = value < 34 ? 0 : value < 67 ? 1 : 2;
+    if (next !== stage) start = null;
+    stage = next;
+
+    document.querySelector(".growth-label").textContent = LABELS[stage];
+    document.querySelector(".progress-fill").style.width = value + "%";
+    document.querySelector(".progress-indicator").style.left = value + "%";
+    document.querySelector(".progress-indicator span").textContent =
+      Math.round(value) + "%";
+    if (still) draw(trees[stage], 1, 0, 1);
+  };
+
+  function frame(now) {
+    start ??= now;
+    const s = ((now - start) / 1000) % CYCLE;
+    draw(
+      trees[stage],
+      Math.min(1, s / GROW),
+      now,
+      Math.min(1, (CYCLE - s) / 1.5),
+    );
+    requestAnimationFrame(frame);
+  }
+
+  window.setHabitProgress(65);
+  if (!still) requestAnimationFrame(frame);
+})();

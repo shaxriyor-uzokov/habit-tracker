@@ -24,7 +24,11 @@
 
         <div class="navbar-box">
           <nav class="navbar">
-            <a href="#" class="nav-link">
+            <a
+              href="#dashboardSection"
+              class="nav-link"
+              data-target="#dashboardSection"
+            >
               <i class="ri-dashboard-fill"></i>
             </a>
 
@@ -41,7 +45,7 @@
               class="nav-link"
               data-target="#statisticsSection"
             >
-              <i class="ri-donut-chart-fill"></i>
+              <i class="ri-bar-chart-fill"></i>
             </a>
 
             <a href="#" class="nav-link">
@@ -70,6 +74,63 @@
             <input type="file" id="profile-input" accept="image/*" hidden />
           </div>
         </header>
+
+        <!-- DASHBOARD -->
+        <section class="dashboard-section page-section" id="dashboardSection">
+          <div class="dashboard-header">
+            <h2 class="section-name">Dashboard</h2>
+          </div>
+
+          <div class="dashboard-content">
+            <!-- OVERALL PROGRESS -->
+            <div class="dashboard-overview">
+              <div class="overview-header">
+                <span>Your Growth</span>
+              </div>
+
+              <div class="overview-progress">
+                <h3 class="growth-title">Build Better Habits</h3>
+
+                <div class="progress-line">
+                  <div class="progress-fill"></div>
+
+                  <div class="progress-indicator">
+                    <span>65%</span>
+                  </div>
+                </div>
+
+                <div class="growth-level">
+                  <canvas class="habit-tree"></canvas>
+                  <span class="growth-label">Forming habit</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM CONTENT -->
+            <div class="dashboard-bottom">
+              <!-- TODAY'S PROGRESS -->
+              <div class="dashboard-today">
+                <div class="today-progress">
+                  <div class="today-circle">
+                    <span>75%</span>
+                  </div>
+
+                  <div class="today-info">
+                    <h3>Today's Progress</h3>
+                    <p>Keep going! Every small step builds a better habit.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HABITS -->
+              <div class="dashboard-habits">
+                <h3>My Habits</h3>
+
+                <div class="dashboard-habits-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section class="habits-section page-section active" id="habitsSection">
           <div class="habits-header">
@@ -139,7 +200,7 @@
         <!-- STATISTICS -->
         <section class="statistics-section page-section" id="statisticsSection">
           <div class="statistics-header">
-            <h2>Statistics</h2>
+            <h2 class="section-name">Statistics</h2>
           </div>
 
           <div class="statistics-content">

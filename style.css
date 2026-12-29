@@ -148,6 +148,230 @@ body {
   cursor: pointer;
 }
 
+/* DASHBOARD SECTION */
+
+.dashboard-content {
+  width: 100%;
+  max-width: 1050px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-bottom {
+  display: flex;
+  gap: 24px;
+}
+
+.dashboard-today,
+.dashboard-habits {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-today,
+.dashboard-habits {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid #e6edf2;
+}
+
+.dashboard-overview {
+  background: transparent;
+  border: 1px solid #e6edf2;
+  border-radius: 14px;
+  padding: 14px 22px;
+}
+
+.overview-header {
+  margin-bottom: 8px;
+}
+
+.overview-header span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #438bb5;
+  letter-spacing: 0.5px;
+}
+
+.overview-progress {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+.growth-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #444;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progress-line {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  background: #eaf3fb;
+  border-radius: 20px;
+  margin: 0 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #438bb5;
+  border-radius: 20px;
+}
+
+.progress-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border: 2px solid #438bb5;
+  border-radius: 50%;
+  background: white;
+  color: #438bb5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.growth-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  color: #34769e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.habit-tree {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.today-info h3,
+.dashboard-habits h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303b45;
+}
+
+.today-progress {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+@property --today-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.today-circle {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    #438bb5 0 var(--today-progress),
+    #eaf3fb var(--today-progress) 100%
+  );
+
+  transition: --today-progress 2s ease;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.today-circle::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.today-circle span {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  font-weight: 600;
+  color: #34769e;
+}
+
+.today-info p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #82909c;
+  max-width: 240px;
+}
+
+.dashboard-habits-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 16px;
+}
+
+.dashboard-habit-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 30px;
+  border: 1px solid color-mix(in srgb, var(--habit-color) 35%, white);
+  background: color-mix(in srgb, var(--habit-color) 12%, white);
+  flex: 0 0 auto;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dashboard-habit-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-habit-item i {
+  color: var(--habit-color);
+  font-size: 16px;
+}
+
+.dashboard-habit-item span {
+  color: #46515b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dashboard-habit-status {
+  font-size: 16px;
+  margin-left: 2px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.dashboard-habit-status.completed {
+  opacity: 1;
+}
+
 /* HABIT SECTION */
 
 .habits-header {
