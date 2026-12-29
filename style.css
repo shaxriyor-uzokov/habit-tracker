@@ -467,6 +467,80 @@ body {
   border-radius: 16px;
   padding: 24px;
   min-width: 0;
+  border: 1px solid #e5e7eb;
+}
+
+/* HABIT PROGRESS SCROLL */
+
+.habit-progress-scroll {
+  max-height: 390px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+
+  box-sizing: border-box;
+  padding-top: 18px;
+  padding-bottom: 18px;
+
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
+}
+
+/* CHROME / EDGE */
+
+.habit-progress-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.habit-progress-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.habit-progress-scroll::-webkit-scrollbar-thumb {
+  background: #dce5eb;
+  border-radius: 10px;
+}
+
+.habit-progress-scroll::-webkit-scrollbar-thumb:hover {
+  background: #b8cbd8;
+}
+
+/* REMOVE ARROW BUTTONS */
+
+.habit-progress-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* FIREFOX */
+
+@supports not selector(::-webkit-scrollbar) {
+  .habit-progress-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #dce5eb transparent;
+  }
+}
+
+/* HABIT PROGRESS FOG */
+
+.habit-progress-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 .statistics-right {
@@ -500,6 +574,12 @@ body {
   box-sizing: border-box;
 }
 
+@property --progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 .habit-progress-circle {
   width: 42px;
   height: 42px;
@@ -510,6 +590,8 @@ body {
     var(--habit-color) 0% var(--progress),
     #c1aaf8 var(--progress) 100%
   );
+
+  transition: --progress 1s ease;
 
   position: relative;
   display: grid;
@@ -738,4 +820,35 @@ body {
   font-weight: 700;
   color: #4791f9;
   margin: 0;
+}
+
+/* PAGE SECTIONS */
+
+.page-section {
+  display: none;
+}
+
+.page-section.active {
+  display: block;
+}
+
+.habit-progress-scroll::-webkit-scrollbar-button:vertical:start:decrement,
+.habit-progress-scroll::-webkit-scrollbar-button:vertical:end:increment {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/* REMOVE SCROLLBAR ARROW BUTTONS */
+
+.habit-progress-scroll::-webkit-scrollbar-button,
+.habit-progress-scroll::-webkit-scrollbar-button:single-button,
+.habit-progress-scroll::-webkit-scrollbar-button:vertical:decrement,
+.habit-progress-scroll::-webkit-scrollbar-button:vertical:increment {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: none !important;
+  border: none !important;
 }

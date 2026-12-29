@@ -28,11 +28,19 @@
               <i class="ri-dashboard-fill"></i>
             </a>
 
-            <a href="#" class="nav-link">
+            <a
+              href="#habitsSection"
+              class="nav-link"
+              data-target="#habitsSection"
+            >
               <i class="ri-seedling-fill"></i>
             </a>
 
-            <a href="#" class="nav-link">
+            <a
+              href="#statisticsSection"
+              class="nav-link"
+              data-target="#statisticsSection"
+            >
               <i class="ri-donut-chart-fill"></i>
             </a>
 
@@ -63,7 +71,7 @@
           </div>
         </header>
 
-        <section class="habits-section">
+        <section class="habits-section page-section active" id="habitsSection">
           <div class="habits-header">
             <h2 class="section-name">My Habits</h2>
             <button class="add-habit-btn">+ Add Habit</button>
@@ -129,7 +137,7 @@
         </section>
 
         <!-- STATISTICS -->
-        <section class="statistics-sction">
+        <section class="statistics-section page-section" id="statisticsSection">
           <div class="statistics-header">
             <h2>Statistics</h2>
           </div>
@@ -172,7 +180,14 @@
               <div class="habits-progress">
                 <h3>Habit Progress</h3>
 
-                <div class="habit-progress-list" id="habitProgressList"></div>
+                <div class="habit-progress-frame">
+                  <div class="habit-progress-scroll">
+                    <div
+                      class="habit-progress-list"
+                      id="habitProgressList"
+                    ></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

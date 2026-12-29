@@ -86,6 +86,7 @@ saveHabitBtn.addEventListener("click", function () {
   renderHabits();
   renderActivityBars();
   updateTotalCompletions();
+  renderHabitProgress();
 
   habitForm.style.display = "none";
   emptyState.style.display = "none";
@@ -161,6 +162,10 @@ function renderHabits() {
       localStorage.setItem("habits", JSON.stringify(habits));
       renderHabits();
 
+      renderActivityBars();
+      updateTotalCompletions();
+      renderHabitProgress();
+
       if (habits.length === 0) {
         emptyState.style.display = "flex";
       }
@@ -199,6 +204,7 @@ function renderHabits() {
         localStorage.setItem(habit.name, JSON.stringify(completedDays));
         renderActivityBars();
         updateTotalCompletions();
+        updateHabitProgress(habit);
       });
     }
   });
@@ -233,10 +239,71 @@ function renderHabitProgress() {
   habits.forEach(function (habit) {
     const progressItem = document.createElement("div");
     progressItem.classList.add("habit-progress-item");
+    progressItem.dataset.habitName = habit.name;
+
+    const progressCircle = document.createElement("div");
+    progressCircle.classList.add("habit-progress-circle");
+
+    const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+    const percent = Math.round((completedDays.length / 30) * 100);
+
+    progressCircle.style.setProperty("--progress", "0%");
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        progressCircle.style.setProperty("--progress", `${percent}%`);
+      });
+    });
+
+    progressCircle.style.setProperty("--habit-color", habit.color);
+
+    const progressInfo = document.createElement("div");
+
+    progressInfo.classList.add("habit-progress-info");
+
+    const habitTitle = document.createElement("h4");
+
+    habitTitle.textContent = habit.name;
+
+    const progressPercent = document.createElement("p");
+
+    progressPercent.textContent = `${percent}%`;
+
+    progressInfo.appendChild(progressPercent);
+
+    progressInfo.appendChild(habitTitle);
+
+    progressItem.appendChild(progressInfo);
+
+    progressItem.appendChild(progressCircle);
 
     habitProgressList.appendChild(progressItem);
   });
 }
+
+function updateHabitProgress(habit) {
+  const progressItem = Array.from(habitProgressList.children).find(
+    function (item) {
+      return item.dataset.habitName === habit.name;
+    },
+  );
+
+  if (!progressItem) return;
+
+  const completedDays = JSON.parse(localStorage.getItem(habit.name)) || [];
+
+  const percent = Math.round((completedDays.length / 30) * 100);
+
+  const progressCircle = progressItem.querySelector(".habit-progress-circle");
+
+  const progressPercent = progressItem.querySelector(".habit-progress-info p");
+
+  progressCircle.style.setProperty("--progress", `${percent}%`);
+
+  progressPercent.textContent = `${percent}%`;
+}
+
+renderHabitProgress();
 
 // RENDER CHART
 
@@ -334,7 +401,11 @@ function renderActivityBars() {
 
       chartTooltip.style.left = `${barRect.left - wrapperRect.left + barRect.width / 2}px`;
 
-      chartTooltip.style.top = `${Math.max(0, barRect.top - wrapperRect.top - 85)}px`;
+      const tooltipHeight = chartTooltip.offsetHeight;
+
+      const tooltipTop = barRect.top - wrapperRect.top - tooltipHeight - 12;
+
+      chartTooltip.style.top = `${Math.max(8, tooltipTop)}px`;
 
       chartTooltip.classList.add("show");
     });
@@ -393,3 +464,35 @@ function updateTotalCompletions() {
 
 renderActivityBars();
 updateTotalCompletions();
+
+const navLinks = document.querySelectorAll(".nav-link[data-target]");
+const pageSections = document.querySelectorAll(".page-section");
+
+navLinks.forEach(function (link) {
+  link.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    const targetSection = document.querySelector(link.dataset.target);
+    localStorage.setItem("activeSection", link.dataset.target);
+
+    pageSections.forEach(function (section) {
+      section.classList.remove("active");
+    });
+
+    targetSection.classList.add("active");
+  });
+});
+
+const savedSection = localStorage.getItem("activeSection");
+
+if (savedSection) {
+  const section = document.querySelector(savedSection);
+
+  if (section) {
+    pageSections.forEach(function (item) {
+      item.classList.remove("active");
+    });
+
+    section.classList.add("active");
+  }
+}
